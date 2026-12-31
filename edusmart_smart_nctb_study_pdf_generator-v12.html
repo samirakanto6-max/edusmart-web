@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUsmart | Smart NCTB Study & PDF Generator (Class 6-10)</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+        <!-- KaTeX for textbook-accurate Math & Formula rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <!-- Marked.js for rendering clean Gemini Markdown output -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+                        bengali: ['Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                            800: '#075985',
+                            900: '#0C4A6E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+        .bengali-content {
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+            line-height: 1.85;
+            letter-spacing: 0.01em;
+        }
+        .bengali-content h1, .bengali-content h2, .bengali-content h3 {
+            font-weight: 700;
+            color: #0369A1;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        .bengali-content h2 {
+            font-size: 1.25rem;
+            border-bottom: 2px solid #E0F2FE;
+            padding-bottom: 0.35rem;
+        }
+        .bengali-content h3 {
+            font-size: 1.05rem;
+            color: #0284C7;
+        }
+        .bengali-content p { margin-bottom: 0.75rem; color: #1E293B; }
+        .bengali-content ul, .bengali-content ol { padding-left: 1.5rem; margin-bottom: 1rem; }
+        .bengali-content ul { list-style-type: disc; }
+        .bengali-content ol { list-style-type: decimal; }
+        .bengali-content li { margin-bottom: 0.4rem; color: #1E293B; }
+        .bengali-content strong { color: #0F172A; font-weight: 600; }
+        .bengali-content table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+        .bengali-content th, .bengali-content td { border: 1px solid #BAE6FD; padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; }
+        .bengali-content th { background-color: #E0F2FE; color: #0369A1; font-weight: 700; }
+        .bengali-content blockquote {
+            border-left: 4px solid #38BDF8;
+            background-color: #F0F9FF;
+            padding: 0.75rem 1rem;
+            margin: 1rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+            color: #0C4A6E;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .step-active { animation: pulse-ring 1.8s infinite ease-in-out; }
+        @keyframes orbit-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes shimmer-bar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(220%); }
+        }
+        .ai-orbit-ring {
+            animation: orbit-spin 2.4s linear infinite;
+        }
+        .ai-shimmer-sweep {
+            animation: shimmer-bar 1.5s ease-in-out infinite;
+        }
+        @media print {
+            body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            header, footer, #hero-section, #generator-form-card, #view-books, #view-about, #preview-toolbar, #status-toast, #loading-overlay, .no-print { display: none !important; }
+            #preview-section { display: block !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            #printable-paper { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+            .bengali-content { font-size: 11.5pt !important; line-height: 1.75 !important; }
+            .print-header-bar { display: flex !important; border-bottom: 2px solid #0284C7 !important; padding-bottom: 12px !important; margin-bottom: 18px !important; }
+            .print-footer-bar { display: block !important; margin-top: 24px !important; padding-top: 10px !important; border-top: 1px solid #CBD5E1 !important; font-size: 9pt !important; color: #64748B !important; }
+        }
+    
+        #signup-modal, #bkash-modal, #support-modal, #admin-pin-modal, #admin-payments-modal, #profile-modal {
+            overscroll-behavior: contain;
+            touch-action: manipulation;
+        }
+        #signup-modal > div {
+            max-height: 88dvh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+    
+        .katex-display {
+            margin: 0.9rem 0;
+            padding: 0.65rem 0.9rem;
+            background: #F8FAFC;
+            border-left: 3px solid #0284C7;
+            border-radius: 0 0.5rem 0.5rem 0;
+            overflow-x: auto;
+        }
+        .bengali-content .katex {
+            font-size: 1.05em;
+        }
+        @media print {
+            .katex-display { background: #FFFFFF !important; border-left-color: #0284C7 !important; }
+        }
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <button type="button" data-page="generator" class="nav-page-trigger flex items-center gap-2.5 group text-left">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white shadow-md shadow-sky-200 group-hover:scale-105 transition-transform">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900 leading-none">EDU<span class="text-brand-600">smart</span></span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-500 mt-0.5">NCTB Class 6–10</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Page Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1.5" aria-label="Primary Page Navigation">
+                    <button type="button" data-page="generator" class="nav-page-btn active px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Generator</span>
+                    </button>
+                    <button type="button" data-page="books" class="nav-page-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition-all flex items-center gap-1.5">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>NCTB Books</span>
+                    </button>
+                    <button type="button" data-page="about" class="nav-page-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition-all flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>Details / About</span>
+                    </button>
+                </nav>
+
+                <!-- Right Controls: Coin Pill, Sign In/Up Logo, Single 3-Bar Options Button -->
+                <div class="flex items-center gap-2 relative">
+                    <button id="header-coin-btn" type="button" title="Buy Edu Crypto via bKash or Redeem Code"
+                        class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold px-3 py-1.5 rounded-full transition-all">
+                        <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <span id="header-coin-balance">200 Edu</span>
+                    </button>
+
+                    <button id="header-signup-btn" type="button" aria-label="Sign In or Sign Up"
+                        class="inline-flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold px-3 py-1.5 rounded-full transition-all">
+                        <span class="w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
+                            </svg>
+                        </span>
+                        <span id="header-signup-label" class="hidden sm:inline">Sign In / Up</span>
+                    </button>
+
+                    <!-- Single 3-Bar Options Button -->
+                    <button id="header-options-btn" type="button" aria-label="More Options" aria-expanded="false"
+                        class="p-2 rounded-xl text-slate-600 hover:bg-brand-50 hover:text-brand-600 border border-transparent hover:border-brand-200 transition-all">
+                        <i data-lucide="align-justify" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- 3-Bar Options Dropdown Menu -->
+                    <div id="header-options-menu" class="hidden absolute right-0 top-12 w-56 bg-white rounded-2xl border border-sky-100 shadow-xl py-1.5 z-50">
+                        <button type="button" id="opt-claim-coins" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-semibold text-amber-800 hover:bg-amber-50 flex items-center gap-2.5">
+                            <i data-lucide="coins" class="w-4 h-4 text-amber-600"></i>
+                            <span>Buy Edu / Redeem Code</span>
+                        </button>
+                        <button type="button" id="opt-pending-payments" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-semibold text-pink-700 hover:bg-pink-50 flex items-center gap-2.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-pink-600"></i>
+                            <span>Admin Approval Panel</span>
+                        </button>
+                        <button type="button" id="opt-open-signup" class="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
+                            <span>Sign In / Sign Up</span>
+                        </button>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <button type="button" data-page="generator" class="nav-page-trigger w-full px-4 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-brand-500"></i>
+                            <span>Generator</span>
+                        </button>
+                        <button type="button" data-page="books" class="nav-page-trigger w-full px-4 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5">
+                            <i data-lucide="book-open" class="w-4 h-4 text-brand-500"></i>
+                            <span>NCTB Books</span>
+                        </button>
+                        <button type="button" data-page="about" class="nav-page-trigger w-full px-4 py-2 text-left text-xs sm:text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700 flex items-center gap-2.5">
+                            <i data-lucide="info" class="w-4 h-4 text-brand-500"></i>
+                            <span>Details / About</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layer 2: Dedicated Options Bar -->
+        <div class="bg-brand-50/90 border-t border-sky-100 px-4 sm:px-6 lg:px-8 py-2.5">
+            <div class="max-w-7xl mx-auto">
+                <div id="mode-selector" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2" role="tablist">
+                    <button type="button" data-mode="Note" role="tab" aria-selected="true"
+                        class="mode-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0"></i><span>Note</span>
+                    </button>
+                    <button type="button" data-mode="Important Note" role="tab" aria-selected="false"
+                        class="mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all">
+                        <i data-lucide="star" class="w-4 h-4 shrink-0"></i><span>Important Note</span>
+                    </button>
+                    <button type="button" data-mode="Summary" role="tab" aria-selected="false"
+                        class="mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all">
+                        <i data-lucide="align-left" class="w-4 h-4 shrink-0"></i><span>Summary</span>
+                    </button>
+                    <button type="button" data-mode="Revision PDF" role="tab" aria-selected="false"
+                        class="mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all">
+                        <i data-lucide="zap" class="w-4 h-4 shrink-0"></i><span>Revision PDF</span>
+                    </button>
+                    <button type="button" data-mode="Bilingual PDF" role="tab" aria-selected="false"
+                        class="mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all">
+                        <i data-lucide="languages" class="w-4 h-4 shrink-0"></i><span>Bilingual PDF</span>
+                    </button>
+                    <button type="button" data-mode="Backbencher Special PDF" role="tab" aria-selected="false"
+                        class="mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all">
+                        <i data-lucide="flame" class="w-4 h-4 shrink-0 text-amber-500"></i><span>Backbencher Special PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="status-toast" role="status" aria-live="polite"
+        class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold transition-all no-print">
+    </div>
+
+    <!-- bKash Top-Up + Redeem Code Modal -->
+    <div id="bkash-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-pink-100 shadow-2xl max-w-md w-full overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-pink-600 to-rose-500 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <h3 class="text-lg font-bold">bKash Edu Crypto Top-Up</h3>
+                </div>
+                <button id="close-bkash-modal" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="bkash-form" class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" data-pack="200" data-price="30"
+                        class="bkash-pack-btn active text-left p-3.5 rounded-2xl border-2 border-pink-500 bg-pink-50/70 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-extrabold text-slate-900">200 Edu</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-600 text-white">80% OFF</span>
+                        </div>
+                        <div class="mt-1.5 flex items-baseline gap-1.5">
+                            <span class="text-base font-extrabold text-pink-600">৳30</span>
+                            <span class="text-xs text-slate-400 line-through">৳150</span>
+                        </div>
+                    </button>
+                    <button type="button" data-pack="600" data-price="120"
+                        class="bkash-pack-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-extrabold text-slate-900">600 Edu</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-600 text-white">80% OFF</span>
+                        </div>
+                        <div class="mt-1.5 flex items-baseline gap-1.5">
+                            <span class="text-base font-extrabold text-pink-600">৳120</span>
+                            <span class="text-xs text-slate-400 line-through">৳600</span>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-pink-50 border border-pink-200 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-pink-800">bKash Send Money (TrxID)</span>
+                        <span id="bkash-selected-summary" class="font-extrabold text-pink-700">৳30 → 200 Edu</span>
+                    </div>
+                    <p class="text-[11px] text-pink-900 leading-relaxed bengali-content">
+                        নিচের bKash নম্বরে <strong>Send Money</strong> করে তোমার <strong>bKash নম্বর</strong> ও <strong>Transaction ID (TrxID)</strong> সাবমিট করো। যাচাই শেষে অ্যাকাউন্টে Edu Crypto যোগ হবে।
+                    </p>
+                    <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-pink-200 text-xs">
+                        <span class="font-semibold text-slate-600">bKash Number: <strong class="text-slate-900">01918540303</strong></span>
+                        <button type="button" id="copy-bkash-btn" class="px-2.5 py-1 rounded-lg bg-pink-50 border border-pink-200 text-pink-700 font-bold hover:bg-pink-100">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="bkash-payer-phone" class="block text-xs font-bold text-slate-700 mb-1">তোমার bKash নম্বর (Sender Number)</label>
+                        <input id="bkash-payer-phone" type="tel" required placeholder="01XXXXXXXXX"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pink-500 outline-none text-xs sm:text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label for="bkash-trx-input" class="block text-xs font-bold text-slate-700 mb-1">Transaction ID (TrxID)</label>
+                        <input id="bkash-trx-input" type="text" required placeholder="যেমন: 9BK4X7M2P1"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pink-500 outline-none text-xs sm:text-sm font-bold uppercase tracking-wide">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm shadow-md shadow-pink-200 transition-all">
+                    Submit TrxID for Verification
+                </button>
+
+                <!-- Redeem Code Section -->
+                <div class="pt-4 mt-2 border-t border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="ticket" class="w-4 h-4 text-emerald-600"></i>
+                            Have a Redeem Code?
+                        </span>
+                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">1x per account</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="redeem-code-input" type="text" placeholder="Enter secret redeem code"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none text-xs sm:text-sm font-bold uppercase tracking-wide">
+                        <button type="button" id="apply-redeem-btn"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-all shrink-0">
+                            Redeem
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin PIN Modal -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-pink-400"></i>
+                    <h3 class="text-base font-bold">Admin PIN Verification</h3>
+                </div>
+                <button id="close-admin-pin" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="admin-pin-form" class="p-6 space-y-4">
+                <div>
+                    <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1.5">তোমার Admin PIN দাও</label>
+                    <input id="admin-pin-input" type="password" required placeholder="Admin PIN লিখো"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-slate-700 outline-none text-sm font-bold">
+                </div>
+                <p id="admin-pin-error" class="hidden text-xs font-semibold text-rose-600">ভুল Admin PIN! আবার চেষ্টা করো।</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition-all">
+                    Open Admin Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Pending Payments & Users Modal -->
+    <div id="admin-payments-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-pink-100 shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-slate-800 to-slate-700 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-pink-400"></i>
+                    <h3 class="text-lg font-bold">Admin Portal (Payments & Users)</h3>
+                </div>
+                <button id="close-admin-payments" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Admin Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
+                <button type="button" id="admin-tab-payments" class="admin-tab-btn px-4 py-2 text-xs font-bold rounded-t-xl bg-white text-slate-900 border border-b-0 border-slate-200">
+                    Pending Payments
+                </button>
+                <button type="button" id="admin-tab-users" class="admin-tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900">
+                    All Users (<span id="admin-users-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-support" class="admin-tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900">
+                    Support (<span id="admin-support-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-ai" class="admin-tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900">
+                    Gemini AI Key
+                </button>
+            </div>
+            <div class="p-6 space-y-3 max-h-[65vh] overflow-y-auto" id="admin-payments-list"></div>
+            <div class="hidden p-6 space-y-3 max-h-[65vh] overflow-y-auto" id="admin-users-panel">
+                <div class="sticky top-0 bg-white pb-2 z-10">
+                    <input id="admin-user-search" type="search" placeholder="User Email, Name বা ID দিয়ে search করো..."
+                        class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm font-medium">
+                </div>
+                <div id="admin-users-list" class="space-y-3"></div>
+            </div>
+            <div class="hidden p-6 space-y-3 max-h-[65vh] overflow-y-auto" id="admin-support-list"></div>
+            <div class="hidden p-6 space-y-4" id="admin-ai-panel">
+                <p class="text-xs text-slate-600 bengali-content">
+                    তোমার <strong>Gemini API Key</strong> এখানে সেভ করলে প্রতিটি নোট, গুরুত্বপূর্ণ প্রশ্ন, সামারি ও Bilingual PDF সরাসরি <strong>Gemini AI</strong> দিয়ে হাই-কোয়ালিটিতে তৈরি হবে।
+                </p>
+                <div>
+                    <label for="admin-gemini-key-input" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (AI Studio থেকে নেওয়া)</label>
+                    <input id="admin-gemini-key-input" type="password" placeholder="AIzaSy..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm font-mono">
+                </div>
+                <button type="button" id="save-gemini-key-btn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-all">
+                    Save Gemini API Key
+                </button>
+                <p class="text-[11px] text-slate-500">নোট: লাইভ সাইটে API Key কখনোই ফ্রন্টএন্ডে পাবলিক করবে না—বড় প্রোজেক্টে Backend বা Proxy ব্যবহার করা নিরাপদ।</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Sign In + Sign Up Tabs) -->
+    <div id="signup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-brand-100 shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                    <h3 id="auth-modal-title" class="text-lg font-bold">Sign In / Sign Up</h3>
+                </div>
+                <button id="close-signup-modal" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 bg-slate-50 border-b border-slate-200 p-1.5 gap-1.5">
+                <button type="button" id="auth-tab-signin" class="py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all">
+                    Sign In (Login)
+                </button>
+                <button type="button" id="auth-tab-signup" class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-700 transition-all">
+                    Sign Up (New)
+                </button>
+            </div>
+
+            <!-- Sign In Form -->
+            <form id="signin-form" class="p-6 space-y-4">
+                <button type="button" id="continue-with-google-btn"
+                    class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1C3.25 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.27A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.1z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.62l4.01 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase">or</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <p class="text-xs text-slate-600 bengali-content">
+                    আগের অ্যাকাউন্টে ঢুকতে তোমার <strong>Email</strong> ও <strong>Password</strong> দাও (অন্য ফোন বা নতুন সেশনেও লগইন করা যাবে)।
+                </p>
+                <div>
+                    <label for="signin-email" class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                    <input id="signin-email" name="signin_email" type="email" autocomplete="email" required placeholder="student@example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-sm text-slate-900 select-text pointer-events-auto">
+                </div>
+                <div>
+                    <label for="signin-password" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input id="signin-password" name="signin_password" type="password" autocomplete="current-password" required placeholder="Password লিখো"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-sm text-slate-900 select-text pointer-events-auto">
+                </div>
+                <p id="signin-error" class="hidden text-xs font-semibold text-rose-600"></p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-sky-200 transition-all">
+                    Sign In & Continue
+                </button>
+            </form>
+
+            <!-- Sign Up Form (1 Email = 1 Account) -->
+            <form id="signup-form" class="hidden p-6 space-y-4">
+                <button type="button" id="continue-with-google-signup-btn"
+                    class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm transition-all">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1C3.25 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.27A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.1z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.62l4.01 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="px-3 text-[11px] font-semibold text-slate-400 uppercase">or</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <p class="text-xs text-slate-600 bengali-content">
+                    একটি <strong>Email</strong> দিয়ে মাত্র ১টি অ্যাকাউন্ট খোলা যাবে।
+                </p>
+                <div>
+                    <label for="signup-name" class="block text-xs font-bold text-slate-700 mb-1">তোমার নাম (User / Student Name)</label>
+                    <input id="signup-name" name="signup_name" type="text" autocomplete="name" inputmode="text" required placeholder="যেমন: রাফি আহমেদ"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-sm text-slate-900 select-text pointer-events-auto">
+                </div>
+                <div>
+                    <label for="signup-email" class="block text-xs font-bold text-slate-700 mb-1">ইমেইল (Email)</label>
+                    <input id="signup-email" name="signup_email" type="email" autocomplete="email" inputmode="email" required placeholder="student@example.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-sm text-slate-900 select-text pointer-events-auto">
+                </div>
+                <div>
+                    <label for="signup-password" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input id="signup-password" name="signup_password" type="password" autocomplete="new-password" minlength="4" required placeholder="কমপক্ষে ৪ অক্ষরের Password"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-sm text-slate-900 select-text pointer-events-auto">
+                </div>
+                <div>
+                    <label for="signup-class" class="block text-xs font-bold text-slate-700 mb-1">শ্রেণি (Class)</label>
+                    <select id="signup-class" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-sm font-medium">
+                        <option value="Class 6">Class 6</option>
+                        <option value="Class 7">Class 7</option>
+                        <option value="Class 8">Class 8</option>
+                        <option value="Class 9-10" selected>Class 9-10</option>
+                    </select>
+                </div>
+                <p id="signup-error" class="hidden text-xs font-semibold text-rose-600"></p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-sky-200 transition-all">
+                    Complete Sign Up & Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Profile Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-brand-100 shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-brand-600 to-emerald-500 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="id-card" class="w-5 h-5"></i>
+                    <h3 class="text-lg font-bold">Student Profile</h3>
+                </div>
+                <button id="close-profile-modal" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-brand-50 border border-brand-100">
+                    <div id="profile-avatar" class="w-12 h-12 rounded-2xl bg-brand-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0">S</div>
+                    <div class="min-w-0">
+                        <div id="profile-name" class="text-base font-extrabold text-slate-900 truncate">Student</div>
+                        <div id="profile-class-badge" class="text-xs font-semibold text-brand-700">Class 9-10 • NCTB</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-slate-400 font-semibold">Contact</div>
+                        <div id="profile-contact" class="text-slate-800 font-bold mt-0.5 truncate">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="text-amber-700 font-semibold">Edu Crypto</div>
+                        <div id="profile-coins" class="text-amber-900 font-extrabold mt-0.5">200 Edu</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button id="profile-edit-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs">Edit Profile</button>
+                    <button id="profile-logout-btn" type="button" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Google Account Picker Modal -->
+    <div id="google-picker-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">Choose a Google account</span>
+                </div>
+                <button id="close-google-picker" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="google-account-list" class="p-4 space-y-2 max-h-72 overflow-y-auto"></div>
+            <form id="google-custom-email-form" class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-2">
+                <label for="google-custom-email" class="block text-[11px] font-bold text-slate-600">Use another Gmail address</label>
+                <div class="flex gap-2">
+                    <input id="google-custom-email" type="email" required placeholder="name@gmail.com"
+                        class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-brand-500">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Continue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        <!-- VIEW 1: Generator -->
+        <section id="view-generator" class="page-view max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
+            <div id="hero-section" class="text-center mb-8 no-print">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-brand-200 shadow-sm text-brand-700 text-xs sm:text-sm font-semibold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                    <span>বাংলাদেশের ৬ষ্ঠ – ১০ম শ্রেণির শিক্ষার্থীদের জন্য স্মার্ট প্ল্যাটফর্ম</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight max-w-3xl mx-auto">
+                    Study Smarter with <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">EDUSmart Ai</span>
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto bengali-content">
+                    উপরে থেকে তোমার পছন্দের অপশন বেছে নিয়ে শ্রেণি, বিষয় ও অধ্যায়ের নাম লেখো—এক ক্লিকেই পেয়ে যাও <strong>Gemini AI</strong> দিয়ে তৈরি পরিষ্কার বাংলা ও ইংরেজি ফন্টে সাজানো <strong>PDF রেডি নোট</strong>।
+                </p>
+            </div>
+
+            <div id="generator-form-card" class="bg-white rounded-3xl border border-brand-100 shadow-xl shadow-sky-100/60 overflow-hidden no-print">
+                <div class="bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-white/15 rounded-xl"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+                        <div>
+                            <h2 class="text-lg font-bold leading-snug">Smart Study & PDF Generator</h2>
+                            <p class="text-xs text-sky-100">শ্রেণি, বিষয় ও অধ্যায় নির্বাচন করে তোমার প্রয়োজনীয় নোট তৈরি করো</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold bg-white/20 px-3 py-1 rounded-full">Powered by Gemini AI</span>
+                </div>
+
+                <div class="p-5 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                        <div>
+                            <label for="class-select" class="block text-sm font-semibold text-slate-700 mb-2">শ্রেণি নির্বাচন করো (Class)</label>
+                            <select id="class-select" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium">
+                                <option value="Class 6">Class 6 (৬ষ্ঠ শ্রেণি)</option>
+                                <option value="Class 7">Class 7 (৭ম শ্রেণি)</option>
+                                <option value="Class 8">Class 8 (৮ম শ্রেণি)</option>
+                                <option value="Class 9-10" selected>Class 9-10 (৯ম–১০ম শ্রেণি)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="subject-select" class="block text-sm font-semibold text-slate-700 mb-2">বিষয় নির্বাচন করো (Subject)</label>
+                            <select id="subject-select" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="chapter-input" class="block text-sm font-semibold text-slate-700 mb-2">অধ্যায় বা টপিকের নাম (Chapter / Topic)</label>
+                        <input id="chapter-input" type="text" placeholder="যেমন: গতি (Motion), সালোকসংশ্লেষণ, Tense..."
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium">
+                        <div id="quick-picks" class="flex flex-wrap gap-2 mt-2.5"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <div class="text-xs text-slate-500">
+                            Selected Mode: <strong id="active-mode-label" class="text-brand-700">Note</strong> • Cost: <strong class="text-amber-700">30 Edu</strong>
+                        </div>
+                        <button id="generate-btn" type="button"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-bold text-sm shadow-lg shadow-sky-200 transition-all">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                            <span>Generate with Gemini AI</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Overlay (High-Graphics Gemini Processing) -->
+            <div id="loading-overlay" class="hidden mt-8 bg-gradient-to-br from-slate-950 via-brand-950 to-slate-900 rounded-3xl border border-brand-400/30 shadow-2xl p-6 sm:p-10 text-center text-white relative overflow-hidden no-print">
+                <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-brand-500/20 blur-3xl"></div>
+                <div class="relative z-10">
+                    <div class="relative w-24 h-24 mx-auto mb-5 flex items-center justify-center">
+                        <div class="absolute inset-0 rounded-full border-2 border-dashed border-brand-400/70 ai-orbit-ring"></div>
+                        <div class="absolute inset-2 rounded-full border-2 border-t-cyan-300 border-r-pink-400 border-b-brand-400 border-l-transparent ai-orbit-ring"></div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-cyan-300 shadow-lg">
+                            <i data-lucide="sparkles" class="w-7 h-7 animate-pulse"></i>
+                        </div>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wider uppercase text-cyan-200 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="loading-mode-badge">Gemini AI Engine</span>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold bengali-content">EDUSmart Ai (Gemini) প্রসেসিং চলছে...</h3>
+                    <p id="loading-subtitle" class="text-sm text-sky-200 font-medium mt-1.5">Sending Class, Subject, Chapter & Mode to Gemini...</p>
+
+                    <!-- Live Prompt Payload Preview -->
+                    <div id="loading-payload-preview" class="max-w-xl mx-auto mt-4 px-4 py-2.5 rounded-2xl bg-black/40 border border-white/10 text-xs font-mono text-cyan-100 truncate">
+                        Mode: Note • Class 9-10 • Physics • গতি
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="max-w-md mx-auto mt-5">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-sky-200 mb-1.5">
+                            <span id="loading-progress-label">Initializing Gemini Request</span>
+                            <span id="loading-progress-pct">18%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden relative">
+                            <div id="loading-progress-bar" class="h-full w-[18%] rounded-full bg-gradient-to-r from-cyan-400 via-brand-400 to-pink-400 transition-all duration-500"></div>
+                            <div class="absolute inset-y-0 w-1/3 bg-white/30 blur-sm ai-shimmer-sweep"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Step Processing Indicator -->
+                    <div class="max-w-lg mx-auto mt-6 grid grid-cols-3 gap-2.5 text-xs font-bold">
+                        <div id="proc-step-1" class="px-3 py-2.5 rounded-xl bg-brand-500/20 border border-cyan-400/60 text-cyan-200">1. Gemini AI</div>
+                        <div id="proc-step-2" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-400">2. Mode Engine</div>
+                        <div id="proc-step-3" class="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-400">3. PDF Ready</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div id="preview-section" class="hidden mt-8">
+                <div id="preview-toolbar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-brand-200 shadow-sm mb-4 no-print">
+                    <div>
+                        <div class="text-sm font-bold text-slate-900">নোট প্রস্তুত! (Ready for PDF)</div>
+                        <div id="preview-meta-badge" class="text-xs text-slate-500"></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="copy-note-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-brand-50 text-slate-700 text-sm font-semibold">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Copy
+                        </button>
+                        <button id="download-pdf-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Download PDF
+                        </button>
+                    </div>
+                </div>
+                <article id="printable-paper" class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-10">
+                    <div class="print-header-bar flex items-start justify-between border-b-2 border-brand-500 pb-4 mb-6">
+                        <div>
+                            <div class="flex items-center gap-2 text-brand-700 font-extrabold text-xl">
+                                <span>EDUsmart</span>
+                                <span id="paper-mode-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 border border-brand-200 text-brand-600">Note</span>
+                            </div>
+                            <h1 id="paper-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 bengali-content"></h1>
+                            <p id="paper-subtitle" class="text-sm text-slate-600 bengali-content"></p>
+                        </div>
+                        <div class="text-right text-xs text-slate-500 hidden sm:block">
+                            <div class="font-semibold text-brand-600">NCTB Curriculum</div>
+                            <div id="paper-date"></div>
+                        </div>
+                    </div>
+                    <div id="paper-content" class="bengali-content text-base text-slate-800"></div>
+                    <div class="print-footer-bar hidden text-center">Generated by <strong>EDUSmart Ai</strong> (Powered by Gemini)</div>
+                </article>
+            </div>
+        </section>
+
+        <!-- VIEW 2: NCTB Books -->
+        <section id="view-books" class="page-view hidden bg-white border-b border-sky-100 py-10 sm:py-14 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">NCTB পাঠ্যপুস্তক (Class 6 – 10)</h2>
+                <div id="book-filter-tabs" class="flex flex-wrap gap-2 mb-6">
+                    <button data-filter="all" class="book-tab active px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white">All</button>
+                    <button data-filter="Class 6" class="book-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Class 6</button>
+                    <button data-filter="Class 7" class="book-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Class 7</button>
+                    <button data-filter="Class 8" class="book-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Class 8</button>
+                    <button data-filter="Class 9-10" class="book-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Class 9-10</button>
+                </div>
+                <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: About -->
+        <section id="view-about" class="page-view hidden py-10 sm:py-14 no-print">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="bg-white rounded-3xl border border-brand-100 shadow-xl p-8">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">About EDUsmart</h2>
+                    <p class="mt-3 text-slate-600 bengali-content">বাংলাদেশের ৬ষ্ঠ–১০ম শ্রেণির শিক্ষার্থীদের জন্য Gemini AI চালিত স্মার্ট স্টাডি ও PDF জেনারেটর প্ল্যাটফর্ম।</p>
+                    <div class="mt-6 pt-6 border-t border-slate-100 flex flex-col items-center gap-3">
+                        <div class="text-sm font-bold text-slate-800">
+                            Developed by <span class="text-brand-600">MSA Platforms, Inc.</span>
+                        </div>
+                        <a href="https://vm.tiktok.com/ZS9mMAF3Vt4HU-srJyh/" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-md transition-all">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                            </svg>
+                            <span>TikTok: @msaweb12</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t border-sky-100 py-6 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-600">
+            <span class="font-extrabold text-slate-900">EDU<span class="text-brand-600">smart</span> © 2026 • <span class="font-semibold text-slate-600">MSA Platforms, Inc.</span></span>
+            <div class="flex items-center gap-4">
+                <button type="button" id="footer-support-btn" class="font-semibold text-brand-600 hover:underline">Customer Support</button>
+                <a href="https://vm.tiktok.com/ZS9mMAF3Vt4HU-srJyh/" target="_blank" rel="noopener noreferrer" class="hover:text-brand-600">TikTok (@msaweb12)</a>
+                <a href="https://nctb.gov.bd/" target="_blank" rel="noopener noreferrer" class="hover:text-brand-600">NCTB Official</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const ADMIN_PIN = "Akanto20203";
+        const REDEEM_CODE = "MSA2020";
+        const REDEEM_COINS = 200;
+        const GENERATE_COIN_COST = 30;
+        let GEMINI_API_KEY = localStorage.getItem("edusmart_gemini_api_key") || "";
+
+        const CURRICULUM_DATA = {
+            "Class 6": [
+                { name: "বাংলা ১ম পত্র (চারুপাঠ)", en: "Bangla 1st Paper", topics: ["সততার পুরস্কার", "মিনু", "জন্মভূমি"] },
+                { name: "English 1st Paper", en: "English For Today", topics: ["Going to a new school", "Holding Hands"] },
+                { name: "গণিত (Mathematics)", en: "Mathematics", topics: ["স্বাভাবিক সংখ্যা", "অনুপাত ও শতকরা"] },
+                { name: "বিজ্ঞান (Science)", en: "Science", topics: ["বৈজ্ঞানিক প্রক্রিয়া", "জীবজগৎ", "গতি"] }
+            ],
+            "Class 7": [
+                { name: "বাংলা ১ম পত্র (সপ্তবর্ণা)", en: "Bangla 1st Paper", topics: ["কাবুলিওয়ালা", "লখার একুশে"] },
+                { name: "English Grammar", en: "English 2nd Paper", topics: ["Tense", "Voice Change", "Narration"] },
+                { name: "গণিত (Mathematics)", en: "Mathematics", topics: ["মূলদ ও অমূলদ সংখ্যা", "ত্রিভুজ"] },
+                { name: "বিজ্ঞান (Science)", en: "Science", topics: ["পদার্থের গঠন", "তাপ ও তাপমাত্রা"] }
+            ],
+            "Class 8": [
+                { name: "বাংলা ১ম পত্র (সাহিত্য কণিকা)", en: "Bangla 1st Paper", topics: ["অতিথির স্মৃতি", "ভাব ও কাজ"] },
+                { name: "English Grammar", en: "English 2nd Paper", topics: ["Right Form of Verbs", "Narration"] },
+                { name: "গণিত (Mathematics)", en: "Mathematics", topics: ["প্যাটার্ন", "মুনাফা", "পিথাগোরাস"] },
+                { name: "বিজ্ঞান (Science)", en: "Science", topics: ["আলো", "ব্যাপন ও অভিস্রবণ"] }
+            ],
+            "Class 9-10": [
+                { name: "বাংলা ১ম পত্র (সাহিত্য)", en: "Bangla 1st Paper", topics: ["সুভা", "বই পড়া", "কপোতাক্ষ নদ"] },
+                { name: "পদার্থবিজ্ঞান (Physics)", en: "Physics", topics: ["গতি (Motion)", "বল (Force)", "কাজ, ক্ষমতা ও শক্তি"] },
+                { name: "রসায়ন (Chemistry)", en: "Chemistry", topics: ["পদার্থের গঠন", "পর্যায় সারণি", "রাসায়নিক বন্ধন"] },
+                { name: "জীববিজ্ঞান (Biology)", en: "Biology", topics: ["জীবকোষ ও টিস্যু", "সালোকসংশ্লেষণ (Photosynthesis)"] },
+                { name: "গণিত (General Math)", en: "Mathematics", topics: ["সেট ও ফাংশন", "ত্রিকোণমিতিক অনুপাত"] }
+            ]
+        };
+
+        let selectedMode = "Note";
+        let currentGeneratedMarkdown = "";
+        let signedUpUser = null;
+        let pendingGenerateAfterSignup = false;
+        let eduCryptoBalance = 200;
+        let selectedPack = { coins: 200, price: 30 };
+        let paymentRequests = [];
+        try {
+            paymentRequests = JSON.parse(localStorage.getItem("edusmart_payment_requests") || "[]");
+        } catch (e) { paymentRequests = []; }
+        let allUsers = [];
+        try {
+            allUsers = JSON.parse(localStorage.getItem("edusmart_users") || "[]");
+        } catch (e) { allUsers = []; }
+        let supportTickets = [];
+        try {
+            supportTickets = JSON.parse(localStorage.getItem("edusmart_support_tickets") || "[]");
+        } catch (e) { supportTickets = []; }
+        let toastTimer = null;
+
+        const statusToast = document.getElementById("status-toast");
+        const classSelect = document.getElementById("class-select");
+        const subjectSelect = document.getElementById("subject-select");
+        const chapterInput = document.getElementById("chapter-input");
+        const quickPicksContainer = document.getElementById("quick-picks");
+        const generateBtn = document.getElementById("generate-btn");
+        const loadingOverlay = document.getElementById("loading-overlay");
+        const loadingSubtitle = document.getElementById("loading-subtitle");
+        const previewSection = document.getElementById("preview-section");
+        const paperTitle = document.getElementById("paper-title");
+        const paperSubtitle = document.getElementById("paper-subtitle");
+        const paperModePill = document.getElementById("paper-mode-pill");
+        const paperDate = document.getElementById("paper-date");
+        const previewMetaBadge = document.getElementById("preview-meta-badge");
+        const paperContent = document.getElementById("paper-content");
+        const downloadPdfBtn = document.getElementById("download-pdf-btn");
+        const copyNoteBtn = document.getElementById("copy-note-btn");
+        const booksGrid = document.getElementById("books-grid");
+        const modeBtns = document.querySelectorAll(".mode-btn");
+        const bookTabs = document.querySelectorAll(".book-tab");
+
+        const headerCoinBtn = document.getElementById("header-coin-btn");
+        const headerCoinBalance = document.getElementById("header-coin-balance");
+        const headerSignupBtn = document.getElementById("header-signup-btn");
+        const headerSignupLabel = document.getElementById("header-signup-label");
+        const headerOptionsBtn = document.getElementById("header-options-btn");
+        const headerOptionsMenu = document.getElementById("header-options-menu");
+        const optClaimCoins = document.getElementById("opt-claim-coins");
+        const optPendingPayments = document.getElementById("opt-pending-payments");
+        const optOpenSignup = document.getElementById("opt-open-signup");
+
+        const signupModal = document.getElementById("signup-modal");
+        const closeSignupModal = document.getElementById("close-signup-modal");
+        const signupForm = document.getElementById("signup-form");
+        const signupName = document.getElementById("signup-name");
+        const signupEmail = document.getElementById("signup-email");
+        const signupClass = document.getElementById("signup-class");
+        const profileModal = document.getElementById("profile-modal");
+        const closeProfileModal = document.getElementById("close-profile-modal");
+        const profileAvatar = document.getElementById("profile-avatar");
+        const profileName = document.getElementById("profile-name");
+        const profileClassBadge = document.getElementById("profile-class-badge");
+        const profileContact = document.getElementById("profile-contact");
+        const profileCoins = document.getElementById("profile-coins");
+        const profileEditBtn = document.getElementById("profile-edit-btn");
+        const profileLogoutBtn = document.getElementById("profile-logout-btn");
+
+        const bkashModal = document.getElementById("bkash-modal");
+        const closeBkashModal = document.getElementById("close-bkash-modal");
+        const bkashForm = document.getElementById("bkash-form");
+        const bkashTrxInput = document.getElementById("bkash-trx-input");
+        const bkashPayerPhone = document.getElementById("bkash-payer-phone");
+        const bkashSelectedSummary = document.getElementById("bkash-selected-summary");
+        const copyBkashBtn = document.getElementById("copy-bkash-btn");
+        const bkashPackBtns = document.querySelectorAll(".bkash-pack-btn");
+        const redeemCodeInput = document.getElementById("redeem-code-input");
+        const applyRedeemBtn = document.getElementById("apply-redeem-btn");
+
+        const adminPinModal = document.getElementById("admin-pin-modal");
+        const closeAdminPin = document.getElementById("close-admin-pin");
+        const adminPinForm = document.getElementById("admin-pin-form");
+        const adminPinInput = document.getElementById("admin-pin-input");
+        const adminPinError = document.getElementById("admin-pin-error");
+        const adminPaymentsModal = document.getElementById("admin-payments-modal");
+        const closeAdminPayments = document.getElementById("close-admin-payments");
+        const adminPaymentsList = document.getElementById("admin-payments-list");
+        const adminUsersList = document.getElementById("admin-users-list");
+        const adminAiPanel = document.getElementById("admin-ai-panel");
+        const adminTabPayments = document.getElementById("admin-tab-payments");
+        const adminTabUsers = document.getElementById("admin-tab-users");
+        const adminTabSupport = document.getElementById("admin-tab-support");
+        const adminTabAi = document.getElementById("admin-tab-ai");
+        const adminSupportList = document.getElementById("admin-support-list");
+        const adminSupportCount = document.getElementById("admin-support-count");
+        const adminUsersCount = document.getElementById("admin-users-count");
+        const supportFabBtn = document.getElementById("support-fab-btn");
+        const footerSupportBtn = document.getElementById("footer-support-btn");
+        const supportModal = document.getElementById("support-modal");
+        const closeSupportModal = document.getElementById("close-support-modal");
+        const supportForm = document.getElementById("support-form");
+        const supportName = document.getElementById("support-name");
+        const supportContact = document.getElementById("support-contact");
+        const supportMessage = document.getElementById("support-message");
+        const userSupportHistory = document.getElementById("user-support-history");
+        const adminGeminiKeyInput = document.getElementById("admin-gemini-key-input");
+        const saveGeminiKeyBtn = document.getElementById("save-gemini-key-btn");
+
+        
+        function applyAutofillValueToInput(inputEl, val) {
+            if (!inputEl || typeof val !== "string") return;
+            inputEl.disabled = false;
+            inputEl.readOnly = false;
+            inputEl.focus();
+            const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+            if (proto && proto.set) {
+                proto.set.call(inputEl, val);
+            } else {
+                inputEl.value = val;
+            }
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        function showToast(message, type = "info") {
+            if (!statusToast) return;
+            const styles = {
+                success: "bg-emerald-50 border-emerald-200 text-emerald-800",
+                error: "bg-rose-50 border-rose-200 text-rose-800",
+                info: "bg-brand-50 border-brand-200 text-brand-800"
+            };
+            statusToast.textContent = message;
+            statusToast.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold transition-all no-print ${styles[type] || styles.info}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => statusToast.classList.add("hidden"), 3500);
+        }
+
+        function syncAuthUI() {
+            if (headerCoinBalance) headerCoinBalance.textContent = `${eduCryptoBalance} Edu`;
+            if (profileCoins) profileCoins.textContent = `${eduCryptoBalance} Edu`;
+            if (signedUpUser) {
+                if (headerSignupLabel) headerSignupLabel.textContent = signedUpUser.name.split(" ")[0];
+                if (profileAvatar) profileAvatar.textContent = (signedUpUser.name[0] || "S").toUpperCase();
+                if (profileName) profileName.textContent = signedUpUser.name;
+                if (profileClassBadge) profileClassBadge.textContent = `${signedUpUser.userClass} • NCTB`;
+                if (profileContact) profileContact.textContent = signedUpUser.contact;
+            } else {
+                if (headerSignupLabel) headerSignupLabel.textContent = "Sign In / Up";
+            }
+        }
+
+        function claimEduCrypto(amount) {
+            eduCryptoBalance += Number(amount) || 0;
+            if (signedUpUser) upsertUserRecord(signedUpUser);
+            syncAuthUI();
+        }
+
+        function savePaymentRequests() {
+            try { localStorage.setItem("edusmart_payment_requests", JSON.stringify(paymentRequests)); } catch (e) {}
+        }
+
+        function saveAllUsers() {
+            try { localStorage.setItem("edusmart_users", JSON.stringify(allUsers)); } catch (e) {}
+        }
+
+        function upsertUserRecord(user) {
+            if (!user || !user.contact) return;
+            const key = user.contact.toLowerCase();
+            const existing = allUsers.find(u => (u.contact || "").toLowerCase() === key);
+            if (existing) {
+                existing.name = user.name;
+                existing.userClass = user.userClass;
+                existing.coins = eduCryptoBalance;
+                existing.lastActive = new Date().toLocaleString("bn-BD");
+            } else {
+                allUsers.unshift({
+                    name: user.name,
+                    contact: user.contact,
+                    userClass: user.userClass,
+                    coins: eduCryptoBalance,
+                    joinedAt: new Date().toLocaleString("bn-BD"),
+                    lastActive: new Date().toLocaleString("bn-BD")
+                });
+            }
+            saveAllUsers();
+        }
+
+
+        function normalizeMathForBook(md) {
+            if (!md) return md;
+            // Protect existing $...$ and $$...$$ blocks
+            const tokens = [];
+            let protectedMd = md.replace(/(\$\$[\s\S]*?\$\$|\$(?!\$)[^\n$]+?\$)/g, (m) => {
+                tokens.push(m);
+                return `@@KATEX_TOK_${tokens.length - 1}@@`;
+            });
+            // Convert common power expressions like x^3, 2^3, a^{n+1}, (a+b)^2 outside HTML tags
+            protectedMd = protectedMd.replace(/(<[^>]+>)|(\b[a-zA-Z0-9]+\^\{[^}]+\}|\([a-zA-Z0-9+\-*/\s]+\)\^\{?\d+\}?|\b[a-zA-Z0-9]+\^\d+)/g, (match, tag, expr) => {
+                if (tag) return tag;
+                const cleanExpr = expr.replace(/\^(\d+)$/, "^{$1}");
+                return `$${cleanExpr}$`;
+            });
+            return protectedMd.replace(/@@KATEX_TOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
+        }
+
+        function renderMathInElement(el) {
+            if (!el) return;
+            if (window.renderMathInElement) {
+                try {
+                    window.renderMathInElement(el, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false },
+                            { left: "\\(", right: "\\)", display: false },
+                            { left: "\\[", right: "\\]", display: true }
+                        ],
+                        throwOnError: false
+                    });
+                    return;
+                } catch (e) {}
+            }
+            // Fallback if KaTeX CDN is offline: convert $...$ to <sup>/<sub> safely
+            el.innerHTML = el.innerHTML
+                .replace(/\$\$([\s\S]*?)\$\$/g, (_, f) => `<div class="katex-display">${f}</div>`)
+                .replace(/\$([^\n$]+?)\$/g, (_, f) => f
+                    .replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>")
+                    .replace(/\^([0-9a-zA-Z+-]+)/g, "<sup>$1</sup>")
+                    .replace(/_\{([^}]+)\}/g, "<sub>$1</sub>")
+                    .replace(/_([0-9a-zA-Z]+)/g, "<sub>$1</sub>")
+                );
+        }
+
+        function buildGeminiPrompt(cls, subject, chapter, mode) {
+            const modeInstructions = {
+                "Note": `একটি সম্পূর্ণ, গোছানো ও পরীক্ষা-উপযোগী অধ্যায় নোট তৈরি করো (ভূমিকা, মূল সংজ্ঞা, সূত্র/নিয়ম, বাস্তব উদাহরণ, তুলনা টেবিল ও সম্ভাব্য সৃজনশীল প্রশ্ন)।`,
+                "Important Note": `শুধুমাত্র বোর্ড ও স্কুল পরীক্ষায় সবচেয়ে বেশি কমন পড়া গুরুত্বপূর্ণ (High-Yield) পয়েন্ট, সংজ্ঞা, পার্থক্য টেবিল এবং স্টার-মার্কড প্রশ্ন-উত্তর দাও।`,
+                "Summary": `পুরো অধ্যায়ের সারমর্ম খুব সংক্ষিপ্ত, পরিষ্কার ও বুলেট পয়েন্টে লেখো যাতে ৫ মিনিটে পুরো অধ্যায় চোখে বুলিয়ে নেওয়া যায়।`,
+                "Revision PDF": `পরীক্ষার আগের রিভিশন PDF-এর জন্য তৈরি করো: মূল সূত্রাবলি, দ্রুত মনে রাখার শর্টকাট, গুরুত্বপূর্ণ তথ্য টেবিল এবং ৫টি কুইক চেকপয়েন্ট প্রশ্ন।`,
+                "Bilingual PDF": `প্রতিটি মূল ধারণা, সংজ্ঞা ও ব্যাখ্যা পাশাপাশি সহজ বাংলা ও ইংরেজি (English + বাংলা) উভয় ভাষায় সাজিয়ে দাও যেন Bilingual PDF হিসেবে পড়া যায়।`,
+                "Backbencher Special PDF": `এটি শুধুমাত্র পাস করার জন্য (Pass-Only Crash Sheet)! কোনো কঠিন তত্ত্ব বা বড় ব্যাখ্যা নয়—কোন কোন টপিক পড়লে নিশ্চিত পাস করা যাবে, সুপার-ইজি শর্টকাট, কম পড়ে ন্যূনতম নম্বর তোলার কৌশল এবং একদম বেসিক প্রশ্ন-উত্তর দাও।`
+            };
+            return `তুমি একজন অভিজ্ঞ বাংলাদেশি NCTB শিক্ষক ও PDF নোট ডিজাইনার (EDUSmart Ai)।
+নিচের তথ্যগুলো একসাথে বিশ্লেষণ করে আউটপুট তৈরি করো:
+- Mode: ${mode}
+- Class: ${cls}
+- Subject: ${subject}
+- Chapter/Topic: ${chapter}
+
+নির্দেশনা: ${modeInstructions[mode] || modeInstructions["Note"]}
+- গণিত, সূত্র, ঘাত/সূচক (যেমন $x^3$, $2^3$, $(a+b)^2 = a^2 + 2ab + b^2$), ভগ্নাংশ ($\frac{a}{b}$) ও বর্গমূল ($\sqrt{x}$) অবশ্যই LaTeX ফরম্যাটে ($...$ inline এবং $$...$$ display) লেখো যেন বইয়ের মতো নিখুঁত দেখায়; কখনোই x^3 বা 2^3 raw text রাখবে না।
+- হেডিং, বুলেট, টেবিল ও হাইলাইট এমনভাবে রাখো যেন সরাসরি A4 PDF হিসেবে প্রিন্ট/সেভ করা যায়।
+- অপ্রয়োজনীয় ভূমিকা ছাড়া সরাসরি মূল কন্টেন্ট শুরু করো।`;
+        }
+
+        function setProcessingStep(step, pct = 20, label = "Processing...") {
+            const s1 = document.getElementById("proc-step-1");
+            const s2 = document.getElementById("proc-step-2");
+            const s3 = document.getElementById("proc-step-3");
+            const active = "px-3 py-2.5 rounded-xl bg-brand-500/25 border border-cyan-400 text-cyan-200 shadow-sm";
+            const done = "px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-200";
+            const idle = "px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-400";
+            if (s1) s1.className = step > 1 ? done : (step === 1 ? active : idle);
+            if (s2) s2.className = step > 2 ? done : (step === 2 ? active : idle);
+            if (s3) s3.className = step >= 3 ? active : idle;
+            const bar = document.getElementById("loading-progress-bar");
+            const pctEl = document.getElementById("loading-progress-pct");
+            const lblEl = document.getElementById("loading-progress-label");
+            if (bar) bar.style.width = `${pct}%`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (lblEl) lblEl.textContent = label;
+        }
+
+        function populateSubjects() {
+            const cls = classSelect?.value || "Class 9-10";
+            const subjects = CURRICULUM_DATA[cls] || CURRICULUM_DATA["Class 9-10"];
+            if (!subjectSelect) return;
+            subjectSelect.innerHTML = subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+            renderQuickPicks();
+        }
+
+        function renderQuickPicks() {
+            if (!quickPicksContainer) return;
+            const cls = classSelect?.value || "Class 9-10";
+            const subjName = subjectSelect?.value;
+            const subj = (CURRICULUM_DATA[cls] || []).find(s => s.name === subjName);
+            const topics = subj?.topics || ["গতি", "বল"];
+            quickPicksContainer.innerHTML = topics.map(t =>
+                `<button type="button" data-topic="${t}" class="quick-topic-btn text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition-all">${t}</button>`
+            ).join("");
+            quickPicksContainer.querySelectorAll(".quick-topic-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (chapterInput) chapterInput.value = btn.dataset.topic || "";
+                });
+            });
+        }
+
+        function setMode(mode) {
+            selectedMode = mode;
+            modeBtns.forEach(btn => {
+                const isActive = btn.dataset.mode === mode;
+                btn.classList.toggle("active", isActive);
+                btn.setAttribute("aria-selected", isActive ? "true" : "false");
+                btn.className = isActive
+                    ? "mode-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all"
+                    : "mode-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-sky-100 hover:bg-brand-100 hover:text-brand-700 transition-all";
+            });
+            const label = document.getElementById("active-mode-label");
+            if (label) label.textContent = mode;
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll(".page-view").forEach(v => v.classList.add("hidden"));
+            const target = document.getElementById(`view-${page}`);
+            if (target) target.classList.remove("hidden");
+            document.querySelectorAll(".nav-page-btn").forEach(btn => {
+                const active = btn.dataset.page === page;
+                btn.className = active
+                    ? "nav-page-btn active px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white shadow-sm transition-all flex items-center gap-1.5"
+                    : "nav-page-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition-all flex items-center gap-1.5";
+            });
+        }
+
+        function renderBooks(filter = "all") {
+            if (!booksGrid) return;
+            const rows = [];
+            Object.entries(CURRICULUM_DATA).forEach(([cls, list]) => {
+                if (filter !== "all" && filter !== cls) return;
+                list.forEach(item => {
+                    rows.push(`
+                        <div class="p-4 rounded-2xl border border-sky-100 bg-brand-50/40 flex flex-col justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">${cls}</span>
+                                <h3 class="text-base font-extrabold text-slate-900 mt-2">${item.name}</h3>
+                                <p class="text-xs text-slate-500">${item.en}</p>
+                            </div>
+                            <button type="button" data-cls="${cls}" data-subj="${item.name}" data-topic="${item.topics[0] || ""}"
+                                class="use-book-btn w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                                Generate Note
+                            </button>
+                        </div>
+                    `);
+                });
+            });
+            booksGrid.innerHTML = rows.join("");
+            booksGrid.querySelectorAll(".use-book-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    switchPage("generator");
+                    if (classSelect) classSelect.value = btn.dataset.cls;
+                    populateSubjects();
+                    if (subjectSelect) subjectSelect.value = btn.dataset.subj;
+                    renderQuickPicks();
+                    if (chapterInput) chapterInput.value = btn.dataset.topic;
+                });
+            });
+        }
+
+        function buildFallbackMarkdown(cls, subject, chapter, mode) {
+            if (mode === "Backbencher Special PDF") {
+                return `## Backbencher Special Pass Sheet — ${chapter}\n> **লক্ষ্য:** শুধু পাস করার জন্য সবচেয়ে সহজ ও কম সময়ে পড়া যায় এমন অংশ।\n\n- **কী পড়বে:** ${chapter}-এর মূল সংজ্ঞা ও ১টি সহজ উদাহরণ।\n- **বাদ দাও:** জটিল ডেরিভেশন বা দীর্ঘ প্রমাণের পেছনে সময় নষ্ট কোরো না।\n- **পরীক্ষায় লেখার কৌশল:** পয়েন্ট আকারে উত্তর দাও এবং সংজ্ঞা বক্স করে রাখো।`;
+            }
+            if (mode === "Revision PDF") {
+                return `## Revision PDF — ${chapter} (${cls})\n- **Quick Recall:** ${subject}-এর এই অধ্যায়ে মূল সূত্র ও সংজ্ঞা আগে ঝালিয়ে নাও।\n- **Checklist:** ১) সংজ্ঞা ২) একক/সূত্র ৩) পার্থক্য টেবিল ৪) CQ/MCQ প্র্যাকটিস।`;
+            }
+            if (mode === "Bilingual PDF") {
+                return `## Bilingual Study Sheet — ${chapter}\n| English Concept | বাংলা অর্থ ও সারমর্ম |\n|---|---|\n| **Topic** | ${chapter} (${subject}) |\n| **Level** | ${cls} NCTB |`;
+            }
+            return `## ${mode} — ${chapter}\n- **Class:** ${cls}\n- **Subject:** ${subject}\n- **গুরুত্বপূর্ণ সূত্র (Book Style):**\n  - $$(a+b)^2 = a^2 + 2ab + b^2$$\n  - $$(a-b)^3 = a^3 - 3a^2b + 3ab^2 - b^3$$\n  - $$x^3 + y^3 = (x+y)(x^2 - xy + y^2)$$\n- **Note:** Gemini API Key সেভ করলে (Admin Panel → Gemini AI Key) এই অধ্যায়ের পূর্ণাঙ্গ AI নোট সরাসরি এখানে আসবে।`;
+        }
+
+        async function callGeminiAPI(prompt) {
+            const key = (GEMINI_API_KEY || localStorage.getItem("edusmart_gemini_api_key") || "").trim();
+            if (!key) return null;
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+            if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+            const data = await res.json();
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        }
+
+        async function handleGenerate() {
+            const cls = classSelect?.value || "Class 9-10";
+            const subject = subjectSelect?.value || "General";
+            const chapter = (chapterInput?.value || "").trim();
+            if (!chapter) {
+                showToast("আগে অধ্যায় বা টপিকের নাম লেখো!", "error");
+                return;
+            }
+            if (!signedUpUser) {
+                pendingGenerateAfterSignup = true;
+                signupModal?.classList.remove("hidden");
+                return;
+            }
+            if (eduCryptoBalance < GENERATE_COIN_COST) {
+                showToast("Edu Crypto কম আছে! bKash Top-Up বা Redeem Code ব্যবহার করো।", "error");
+                bkashModal?.classList.remove("hidden");
+                return;
+            }
+
+            eduCryptoBalance -= GENERATE_COIN_COST;
+            upsertUserRecord(signedUpUser);
+            syncAuthUI();
+
+            const prompt = buildGeminiPrompt(cls, subject, chapter, selectedMode);
+            previewSection?.classList.add("hidden");
+            loadingOverlay?.classList.remove("hidden");
+            const badge = document.getElementById("loading-mode-badge");
+            const payloadPreview = document.getElementById("loading-payload-preview");
+            if (badge) badge.textContent = selectedMode;
+            if (payloadPreview) payloadPreview.textContent = `Mode: ${selectedMode} • ${cls} • ${subject} • ${chapter}`;
+            if (loadingSubtitle) loadingSubtitle.textContent = "Sending Class, Subject, Chapter & Mode to Gemini...";
+            setProcessingStep(1, 35, "Gemini AI Prompt Ready");
+
+            await new Promise(r => setTimeout(r, 450));
+            setProcessingStep(2, 72, `Applying ${selectedMode} Engine`);
+            if (loadingSubtitle) loadingSubtitle.textContent = `Formatting output for ${selectedMode}...`;
+
+            let md = "";
+            try {
+                md = (await callGeminiAPI(prompt)) || buildFallbackMarkdown(cls, subject, chapter, selectedMode);
+            } catch (err) {
+                md = buildFallbackMarkdown(cls, subject, chapter, selectedMode);
+                showToast("API সংযোগ পাওয়া যায়নি, fallback নোট দেখানো হলো।", "info");
+            }
+
+            setProcessingStep(3, 100, "PDF Ready");
+            await new Promise(r => setTimeout(r, 300));
+
+            currentGeneratedMarkdown = md;
+            if (paperTitle) paperTitle.textContent = `${chapter} — ${selectedMode}`;
+            if (paperSubtitle) paperSubtitle.textContent = `${cls} • ${subject}`;
+            if (paperModePill) paperModePill.textContent = selectedMode;
+            if (paperDate) paperDate.textContent = new Date().toLocaleDateString("bn-BD");
+            if (previewMetaBadge) previewMetaBadge.textContent = `${selectedMode} • ${cls} • ${subject} • ${chapter}`;
+            if (paperContent) {
+                const preparedMd = normalizeMathForBook(md);
+                paperContent.innerHTML = window.marked ? marked.parse(preparedMd) : preparedMd.replace(/\n/g, "<br>");
+                renderMathInElement(paperContent);
+            }
+
+            loadingOverlay?.classList.add("hidden");
+            previewSection?.classList.remove("hidden");
+            previewSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+            showToast(`${selectedMode} প্রস্তুত!`, "success");
+        }
+
+        // Event Bindings
+        classSelect?.addEventListener("change", populateSubjects);
+        subjectSelect?.addEventListener("change", renderQuickPicks);
+        generateBtn?.addEventListener("click", handleGenerate);
+        modeBtns.forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
+        document.querySelectorAll(".nav-page-trigger, .nav-page-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                switchPage(btn.dataset.page || "generator");
+                headerOptionsMenu?.classList.add("hidden");
+            });
+        });
+        bookTabs.forEach(tab => tab.addEventListener("click", () => {
+            bookTabs.forEach(t => t.className = "book-tab px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700");
+            tab.className = "book-tab active px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white";
+            renderBooks(tab.dataset.filter || "all");
+        }));
+
+        copyNoteBtn?.addEventListener("click", async () => {
+            if (!currentGeneratedMarkdown) return;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(currentGeneratedMarkdown);
+                } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = currentGeneratedMarkdown;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    ta.remove();
+                }
+                showToast("নোট কপি হয়েছে!", "success");
+            } catch (e) {
+                showToast("কপি করা যায়নি।", "error");
+            }
+        });
+        downloadPdfBtn?.addEventListener("click", () => window.print());
+
+        headerOptionsBtn?.addEventListener("click", () => headerOptionsMenu?.classList.toggle("hidden"));
+        headerSignupBtn?.addEventListener("click", () => { if (signedUpUser) { profileModal?.classList.remove("hidden"); } else { switchAuthTab("signin"); signupModal?.classList.remove("hidden"); } });
+        optOpenSignup?.addEventListener("click", () => { headerOptionsMenu?.classList.add("hidden"); switchAuthTab("signin"); signupModal?.classList.remove("hidden"); });
+        closeSignupModal?.addEventListener("click", () => signupModal?.classList.add("hidden"));
+        closeProfileModal?.addEventListener("click", () => profileModal?.classList.add("hidden"));
+        profileEditBtn?.addEventListener("click", () => { profileModal?.classList.add("hidden"); signupModal?.classList.remove("hidden"); });
+        profileLogoutBtn?.addEventListener("click", () => { signedUpUser = null; saveSessionUser(null); profileModal?.classList.add("hidden"); syncAuthUI(); });
+
+        const LEGACY_DEFAULT_PASSWORD = "Akanto20203";
+        const authTabSignin = document.getElementById("auth-tab-signin");
+        const authTabSignup = document.getElementById("auth-tab-signup");
+        const signinForm = document.getElementById("signin-form");
+        const signinEmail = document.getElementById("signin-email");
+        const signinPassword = document.getElementById("signin-password");
+        const signinError = document.getElementById("signin-error");
+        const signupPassword = document.getElementById("signup-password");
+        const signupError = document.getElementById("signup-error");
+        const authModalTitle = document.getElementById("auth-modal-title");
+
+        function switchAuthTab(tab) {
+            const isSignin = tab === "signin";
+            signinForm?.classList.toggle("hidden", !isSignin);
+            signupForm?.classList.toggle("hidden", isSignin);
+            signinError?.classList.add("hidden");
+            signupError?.classList.add("hidden");
+            if (authModalTitle) authModalTitle.textContent = isSignin ? "Sign In to EDUSmart Ai" : "Sign Up to EDUSmart Ai";
+            if (authTabSignin) {
+                authTabSignin.className = isSignin
+                    ? "py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all"
+                    : "py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-700 transition-all";
+            }
+            if (authTabSignup) {
+                authTabSignup.className = !isSignin
+                    ? "py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-600 text-white shadow-sm transition-all"
+                    : "py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-brand-700 transition-all";
+            }
+        }
+
+        authTabSignin?.addEventListener("click", () => switchAuthTab("signin"));
+        authTabSignup?.addEventListener("click", () => switchAuthTab("signup"));
+
+        // Migrate existing users so old accounts can sign in with Akanto20203
+        allUsers = (allUsers || []).map(u => ({
+            ...u,
+            password: u.password || LEGACY_DEFAULT_PASSWORD
+        }));
+        saveAllUsers();
+
+        // Restore session if saved
+        try {
+            const savedSession = JSON.parse(localStorage.getItem("edusmart_session_user") || "null");
+            if (savedSession && savedSession.contact) {
+                const found = allUsers.find(u => (u.contact || "").toLowerCase() === savedSession.contact.toLowerCase());
+                if (found) {
+                    signedUpUser = { name: found.name, contact: found.contact, userClass: found.userClass };
+                    eduCryptoBalance = Number(found.coins ?? 200);
+                }
+            }
+        } catch (e) {}
+
+        function saveSessionUser(user) {
+            try {
+                if (user) localStorage.setItem("edusmart_session_user", JSON.stringify({ contact: user.contact }));
+                else localStorage.removeItem("edusmart_session_user");
+            } catch (e) {}
+        }
+
+        signinForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (signinEmail) signinEmail.value = signinEmail.value || "";
+            const email = (signinEmail?.value || "").trim().toLowerCase();
+            const pass = (signinPassword?.value || "").trim();
+            const found = allUsers.find(u => (u.contact || "").trim().toLowerCase() === email);
+            if (!found) {
+                if (signinError) {
+                    signinError.textContent = "এই Email দিয়ে কোনো অ্যাকাউন্ট পাওয়া যায়নি। আগে Sign Up করো।";
+                    signinError.classList.remove("hidden");
+                }
+                return;
+            }
+            const validPass = found.password || LEGACY_DEFAULT_PASSWORD;
+            if (pass !== validPass && pass !== LEGACY_DEFAULT_PASSWORD) {
+                if (signinError) {
+                    signinError.textContent = "ভুল Password! (আগের অ্যাকাউন্ট হলে Password: Akanto20203)";
+                    signinError.classList.remove("hidden");
+                }
+                return;
+            }
+            signedUpUser = { name: found.name, contact: found.contact, userClass: found.userClass };
+            eduCryptoBalance = Number(found.coins ?? 200);
+            saveSessionUser(signedUpUser);
+            syncAuthUI();
+            signupModal?.classList.add("hidden");
+            signinForm.reset();
+            showToast(`স্বাগতম, ${signedUpUser.name}!`, "success");
+            if (pendingGenerateAfterSignup) {
+                pendingGenerateAfterSignup = false;
+                handleGenerate();
+            }
+        });
+
+        signupForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nameVal = (signupName?.value || "Student").trim();
+            const emailVal = (signupEmail?.value || "").trim().toLowerCase();
+            const passVal = (signupPassword?.value || "").trim();
+            const clsVal = signupClass?.value || "Class 9-10";
+
+            const exists = allUsers.some(u => (u.contact || "").trim().toLowerCase() === emailVal);
+            if (exists) {
+                if (signupError) {
+                    signupError.textContent = "এই Email দিয়ে ইতিমধ্যে ১টি অ্যাকাউন্ট খোলা আছে! দ্বিতীয় অ্যাকাউন্ট খোলা যাবে না—Sign In করো।";
+                    signupError.classList.remove("hidden");
+                }
+                showToast("একটি Email দিয়ে ১টি অ্যাকাউন্টই খোলা যাবে!", "error");
+                return;
+            }
+
+            signedUpUser = { name: nameVal, contact: emailVal, userClass: clsVal };
+            allUsers.unshift({
+                name: nameVal,
+                contact: emailVal,
+                password: passVal || LEGACY_DEFAULT_PASSWORD,
+                userClass: clsVal,
+                coins: eduCryptoBalance,
+                joinedAt: new Date().toLocaleString("bn-BD"),
+                lastActive: new Date().toLocaleString("bn-BD")
+            });
+            saveAllUsers();
+            saveSessionUser(signedUpUser);
+            syncAuthUI();
+            signupModal?.classList.add("hidden");
+            signupForm.reset();
+            showToast(`অ্যাকাউন্ট তৈরি হয়েছে, ${signedUpUser.name}!`, "success");
+            if (pendingGenerateAfterSignup) {
+                pendingGenerateAfterSignup = false;
+                handleGenerate();
+            }
+        });
+
+        headerCoinBtn?.addEventListener("click", () => bkashModal?.classList.remove("hidden"));
+        optClaimCoins?.addEventListener("click", () => { headerOptionsMenu?.classList.add("hidden"); bkashModal?.classList.remove("hidden"); });
+        closeBkashModal?.addEventListener("click", () => bkashModal?.classList.add("hidden"));
+        bkashPackBtns.forEach(btn => btn.addEventListener("click", () => {
+            bkashPackBtns.forEach(b => b.className = "bkash-pack-btn text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 transition-all");
+            btn.className = "bkash-pack-btn active text-left p-3.5 rounded-2xl border-2 border-pink-500 bg-pink-50/70 transition-all";
+            selectedPack = { coins: Number(btn.dataset.pack), price: Number(btn.dataset.price) };
+            if (bkashSelectedSummary) bkashSelectedSummary.textContent = `৳${selectedPack.price} → ${selectedPack.coins} Edu`;
+        }));
+        copyBkashBtn?.addEventListener("click", async () => {
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText("01918540303");
+                } else {
+                    const ta = document.createElement("textarea");
+                    ta.value = "01918540303";
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    ta.remove();
+                }
+                showToast("bKash নম্বর কপি হয়েছে!", "success");
+            } catch (e) {
+                showToast("কপি করা যায়নি।", "error");
+            }
+        });
+        bkashForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            paymentRequests.unshift({
+                id: Date.now(),
+                phone: bkashPayerPhone?.value.trim(),
+                trxId: bkashTrxInput?.value.trim().toUpperCase(),
+                coins: selectedPack.coins,
+                price: selectedPack.price,
+                status: "pending"
+            });
+            savePaymentRequests();
+            bkashModal?.classList.add("hidden");
+            bkashForm.reset();
+            showToast("TrxID সাবমিট হয়েছে! Admin অনুমোদনের অপেক্ষায়।", "success");
+        });
+        applyRedeemBtn?.addEventListener("click", () => {
+            const code = (redeemCodeInput?.value || "").trim().toUpperCase();
+            if (code !== REDEEM_CODE) {
+                showToast("ভুল Redeem Code!", "error");
+                return;
+            }
+            if (localStorage.getItem("edusmart_redeem_used") === "1") {
+                showToast("এই কোডটি ইতিমধ্যে ব্যবহার করা হয়েছে!", "error");
+                return;
+            }
+            localStorage.setItem("edusmart_redeem_used", "1");
+            claimEduCrypto(REDEEM_COINS);
+            showToast(`+${REDEEM_COINS} Edu যোগ হয়েছে!`, "success");
+        });
+
+        optPendingPayments?.addEventListener("click", () => {
+            headerOptionsMenu?.classList.add("hidden");
+            adminPinError?.classList.add("hidden");
+            adminPinModal?.classList.remove("hidden");
+        });
+        closeAdminPin?.addEventListener("click", () => adminPinModal?.classList.add("hidden"));
+        closeAdminPayments?.addEventListener("click", () => adminPaymentsModal?.classList.add("hidden"));
+
+        function setAdminActiveTab(tab) {
+            const activeCls = "admin-tab-btn px-4 py-2 text-xs font-bold rounded-t-xl bg-white text-slate-900 border border-b-0 border-slate-200";
+            const idleCls = "admin-tab-btn px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900";
+            if (adminTabPayments) adminTabPayments.className = tab === "payments" ? activeCls : idleCls;
+            if (adminTabUsers) adminTabUsers.className = tab === "users" ? activeCls : idleCls;
+            if (adminTabSupport) adminTabSupport.className = tab === "support" ? activeCls : idleCls;
+            if (adminTabAi) adminTabAi.className = tab === "ai" ? activeCls : idleCls;
+            adminPaymentsList?.classList.toggle("hidden", tab !== "payments");
+            document.getElementById("admin-users-panel")?.classList.toggle("hidden", tab !== "users");
+            adminSupportList?.classList.toggle("hidden", tab !== "support");
+            adminAiPanel?.classList.toggle("hidden", tab !== "ai");
+        }
+
+        function saveSupportTickets() {
+            try { localStorage.setItem("edusmart_support_tickets", JSON.stringify(supportTickets)); } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+        function loadSupportTicketsFromStorage() {
+            try {
+                const raw = localStorage.getItem("edusmart_support_tickets");
+                if (raw) supportTickets = JSON.parse(raw) || [];
+            } catch (e) {}
+        }
+        function renderUserSupportHistory() {
+            loadSupportTicketsFromStorage();
+            const histEl = document.getElementById("user-support-history");
+            if (!histEl) return;
+            const userContact = (signedUpUser?.contact || document.getElementById("support-contact")?.value || "").trim().toLowerCase();
+            const filtered = userContact
+                ? supportTickets.filter(t => (t.contact || "").trim().toLowerCase() === userContact)
+                : supportTickets;
+            const listToShow = filtered.length ? filtered : supportTickets;
+            histEl.innerHTML = listToShow.length
+                ? listToShow.map(t => `
+                    <div class="p-3 rounded-xl border ${t.reply ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'} text-xs space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <strong class="text-slate-900">${escapeHtml(t.name)} <span class="font-normal text-slate-500">(${escapeHtml(t.contact || "")})</span></strong>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.reply ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.reply ? 'Approved / Replied' : 'Pending'}</span>
+                        </div>
+                        <p class="text-slate-700">${escapeHtml(t.message)}</p>
+                        ${t.reply ? `<div class="p-2.5 rounded-lg bg-emerald-100/70 border border-emerald-300 text-emerald-950"><strong>Admin Reply:</strong> ${escapeHtml(t.reply)}</div>` : `<div class="text-[11px] text-slate-400">Admin শীঘ্রই রিপ্লাই দেবেন...</div>`}
+                    </div>
+                `).join("")
+                : `<p class="text-xs text-slate-400">এখনও কোনো মেসেজ পাঠানো হয়নি।</p>`;
+        }
+
+        function renderAdminPortal() {
+            if (adminUsersCount) adminUsersCount.textContent = String(allUsers.length);
+            if (adminPaymentsList) {
+                adminPaymentsList.innerHTML = paymentRequests.length
+                    ? paymentRequests.map((req, idx) => `
+                        <div class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                            <div>
+                                <div class="font-bold text-slate-900">${req.trxId} • ${req.phone}</div>
+                                <div class="text-slate-500">৳${req.price} → ${req.coins} Edu (${req.status})</div>
+                            </div>
+                            ${req.status === "pending" ? `<button type="button" data-idx="${idx}" class="approve-pay-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Approve</button>` : ""}
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-500">কোনো Pending Payment নেই।</p>`;
+                adminPaymentsList.querySelectorAll(".approve-pay-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const i = Number(btn.dataset.idx);
+                        if (!paymentRequests[i]) return;
+                        paymentRequests[i].status = "approved";
+                        claimEduCrypto(paymentRequests[i].coins);
+                        savePaymentRequests();
+                        renderAdminPortal();
+                        showToast("Payment Approve হয়েছে!", "success");
+                    });
+                });
+            }
+            if (adminUsersList) {
+                const q = (document.getElementById("admin-user-search")?.value || "").trim().toLowerCase();
+                const filteredUsers = allUsers
+                    .map((u, idx) => ({ u, idx }))
+                    .filter(({ u, idx }) => {
+                        if (!q) return true;
+                        const uid = String(u.id || (idx + 1)).toLowerCase();
+                        const email = String(u.contact || "").toLowerCase();
+                        const name = String(u.name || "").toLowerCase();
+                        return uid.includes(q) || email.includes(q) || name.includes(q);
+                    });
+                adminUsersList.innerHTML = filteredUsers.length
+                    ? filteredUsers.map(({ u, idx }) => `
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5 text-xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 truncate">${escapeHtml(u.name)} <span class="text-[10px] font-mono text-slate-400">#${escapeHtml(u.id || (idx + 1))}</span></div>
+                                    <div class="text-slate-500 truncate">${escapeHtml(u.contact || "-")} • ${escapeHtml(u.userClass)}</div>
+                                </div>
+                                <span class="shrink-0 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold border border-amber-200">${u.coins} Edu</span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <input type="number" min="1" step="1" value="100" data-idx="${idx}"
+                                    class="admin-add-coin-input flex-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white focus:border-emerald-500 outline-none text-xs font-bold"
+                                    placeholder="কত কয়েন যোগ করবে?">
+                                <button type="button" data-idx="${idx}"
+                                    class="admin-add-coin-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all shrink-0">
+                                    + Add Coin
+                                </button>
+                            </div>
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-500">এখনও কোনো ইউজার নেই।</p>`;
+
+                adminUsersList.querySelectorAll(".admin-add-coin-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const i = Number(btn.dataset.idx);
+                        const user = allUsers[i];
+                        if (!user) return;
+                        const inputEl = adminUsersList.querySelector(`.admin-add-coin-input[data-idx="${i}"]`);
+                        const amount = Number(inputEl?.value || 0);
+                        if (!Number.isFinite(amount) || amount <= 0) {
+                            showToast("সঠিক কয়েন সংখ্যা লেখো (১ বা তার বেশি)!", "error");
+                            return;
+                        }
+                        user.coins = (Number(user.coins) || 0) + amount;
+                        saveAllUsers();
+                        if (signedUpUser && (signedUpUser.contact || "").toLowerCase() === (user.contact || "").toLowerCase()) {
+                            eduCryptoBalance = user.coins;
+                            syncAuthUI();
+                        }
+                        renderAdminPortal();
+                        showToast(`${user.name}-কে +${amount} Edu যোগ করা হয়েছে!`, "success");
+                    });
+                });
+            }
+            if (adminSupportCount) adminSupportCount.textContent = String(supportTickets.length);
+            if (adminSupportList) {
+                adminSupportList.innerHTML = supportTickets.length
+                    ? supportTickets.map((t, idx) => `
+                        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 truncate">${t.name} • ${t.contact}</div>
+                                    <div class="text-[11px] text-slate-400">${t.createdAt || ""}</div>
+                                </div>
+                                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${t.reply ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.reply ? 'Replied' : 'New'}</span>
+                            </div>
+                            <p class="text-slate-800 bg-white p-2.5 rounded-xl border border-slate-200">${t.message}</p>
+                            ${t.reply ? `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><strong>Your Reply:</strong> ${t.reply}</div>` : ""}
+                            <div class="flex items-center gap-2 pt-1">
+                                <input type="text" data-idx="${idx}" value="${(t.reply || "").replace(/"/g, '&quot;')}"
+                                    class="admin-reply-input flex-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white focus:border-brand-500 outline-none text-xs"
+                                    placeholder="Reply লেখো...">
+                                <button type="button" data-idx="${idx}"
+                                    class="admin-reply-btn px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition-all shrink-0">
+                                    Reply
+                                </button>
+                            </div>
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-500">কোনো Support মেসেজ নেই।</p>`;
+
+                adminSupportList.querySelectorAll(".admin-reply-btn").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const i = Number(btn.dataset.idx);
+                        const ticket = supportTickets[i];
+                        if (!ticket) return;
+                        const inputEl = adminSupportList.querySelector(`.admin-reply-input[data-idx="${i}"]`);
+                        const replyText = (inputEl?.value || "").trim();
+                        if (!replyText) {
+                            showToast("আগে রিপ্লাই লেখো!", "error");
+                            return;
+                        }
+                        ticket.status = "approved";
+                        ticket.reply = replyText;
+                        ticket.repliedAt = new Date().toLocaleString("bn-BD");
+                        saveSupportTickets();
+                        renderAdminPortal();
+                        renderUserSupportHistory();
+                        showToast("Admin Approve ও রিপ্লাই User Support-এ পাঠানো হয়েছে!", "success");
+                    });
+                });
+            }
+            if (adminGeminiKeyInput) adminGeminiKeyInput.value = GEMINI_API_KEY;
+        }
+
+        adminPinForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if ((adminPinInput?.value || "").trim() !== ADMIN_PIN) {
+                adminPinError?.classList.remove("hidden");
+                return;
+            }
+            adminPinModal?.classList.add("hidden");
+            adminPinForm.reset();
+            setAdminActiveTab("payments");
+            renderAdminPortal();
+            adminPaymentsModal?.classList.remove("hidden");
+        });
+
+        adminTabPayments?.addEventListener("click", () => setAdminActiveTab("payments"));
+        adminTabUsers?.addEventListener("click", () => setAdminActiveTab("users"));
+        adminTabSupport?.addEventListener("click", () => setAdminActiveTab("support"));
+        adminTabAi?.addEventListener("click", () => setAdminActiveTab("ai"));
+
+        function openSupportModal() {
+            if (signedUpUser) {
+                if (supportName && !supportName.value) supportName.value = signedUpUser.name || "";
+                if (supportContact && !supportContact.value) supportContact.value = signedUpUser.contact || "";
+            }
+            renderUserSupportHistory();
+            supportModal?.classList.remove("hidden");
+        }
+        supportFabBtn?.addEventListener("click", openSupportModal);
+        footerSupportBtn?.addEventListener("click", openSupportModal);
+        closeSupportModal?.addEventListener("click", () => supportModal?.classList.add("hidden"));
+        supportForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nVal = (document.getElementById("support-name")?.value || "Student").trim();
+            const cVal = (document.getElementById("support-contact")?.value || "").trim();
+            const mVal = (document.getElementById("support-message")?.value || "").trim();
+            if (!mVal) return;
+            supportTickets.unshift({
+                id: Date.now(),
+                name: nVal,
+                contact: cVal,
+                message: mVal,
+                reply: "",
+                createdAt: new Date().toLocaleString("bn-BD")
+            });
+            saveSupportTickets();
+            const msgInput = document.getElementById("support-message");
+            if (msgInput) msgInput.value = "";
+            renderUserSupportHistory();
+            if (typeof renderAdminPortal === "function") renderAdminPortal();
+            showToast("তোমার মেসেজ Support-এ পাঠানো হয়েছে!", "success");
+        });
+        saveGeminiKeyBtn?.addEventListener("click", () => {
+            GEMINI_API_KEY = (adminGeminiKeyInput?.value || "").trim();
+            localStorage.setItem("edusmart_gemini_api_key", GEMINI_API_KEY);
+            showToast("Gemini API Key সেভ হয়েছে!", "success");
+        });
+
+        
+        const googlePickerModal = document.getElementById("google-picker-modal");
+        const googleAccountList = document.getElementById("google-account-list");
+        const googleCustomEmailForm = document.getElementById("google-custom-email-form");
+        const googleCustomEmail = document.getElementById("google-custom-email");
+        const closeGooglePicker = document.getElementById("close-google-picker");
+
+        function completeGoogleAuth(emailVal, displayName) {
+            const email = (emailVal || "").trim().toLowerCase();
+            if (!email) return;
+            let found = allUsers.find(u => (u.contact || "").trim().toLowerCase() === email);
+            if (!found) {
+                const name = (displayName || email.split("@")[0] || "Student").trim();
+                const cls = signupClass?.value || "Class 9-10";
+                found = {
+                    id: "USR-" + Date.now().toString().slice(-6),
+                    name,
+                    contact: email,
+                    password: LEGACY_DEFAULT_PASSWORD,
+                    userClass: cls,
+                    coins: eduCryptoBalance,
+                    provider: "google",
+                    joinedAt: new Date().toLocaleString("bn-BD"),
+                    lastActive: new Date().toLocaleString("bn-BD")
+                };
+                allUsers.unshift(found);
+                saveAllUsers();
+            }
+            signedUpUser = { name: found.name, contact: found.contact, userClass: found.userClass };
+            eduCryptoBalance = Number(found.coins ?? 200);
+            saveSessionUser(signedUpUser);
+            syncAuthUI();
+            googlePickerModal?.classList.add("hidden");
+            signupModal?.classList.add("hidden");
+            showToast(`Google দিয়ে লগইন সফল: ${signedUpUser.name}`, "success");
+            if (pendingGenerateAfterSignup) {
+                pendingGenerateAfterSignup = false;
+                handleGenerate();
+            }
+        }
+
+        function openGoogleAccountPicker() {
+            if (!googleAccountList) return;
+            const knownEmails = Array.from(new Set(
+                allUsers.map(u => (u.contact || "").trim()).filter(Boolean)
+            ));
+            googleAccountList.innerHTML = knownEmails.length
+                ? knownEmails.map(em => {
+                    const u = allUsers.find(x => (x.contact || "").toLowerCase() === em.toLowerCase());
+                    const label = u?.name || em.split("@")[0];
+                    return `<button type="button" data-g-email="${escapeHtml(em)}" data-g-name="${escapeHtml(label)}"
+                        class="google-acc-btn w-full p-3 rounded-2xl border border-slate-200 hover:bg-brand-50 hover:border-brand-300 flex items-center gap-3 text-left transition-all">
+                        <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0">${escapeHtml((label[0] || "G").toUpperCase())}</div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(label)}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(em)}</div>
+                        </div>
+                    </button>`;
+                }).join("")
+                : `<p class="text-xs text-slate-500 text-center py-3">নিচে তোমার Gmail লিখে Continue করো।</p>`;
+            googleAccountList.querySelectorAll(".google-acc-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    completeGoogleAuth(btn.dataset.gEmail, btn.dataset.gName);
+                });
+            });
+            googlePickerModal?.classList.remove("hidden");
+        }
+
+        document.getElementById("continue-with-google-btn")?.addEventListener("click", openGoogleAccountPicker);
+        document.getElementById("continue-with-google-signup-btn")?.addEventListener("click", openGoogleAccountPicker);
+        closeGooglePicker?.addEventListener("click", () => googlePickerModal?.classList.add("hidden"));
+        googleCustomEmailForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            completeGoogleAuth(googleCustomEmail?.value || "");
+            googleCustomEmailForm.reset();
+        });
+        document.getElementById("admin-user-search")?.addEventListener("input", () => {
+            if (typeof renderAdminPortal === "function") renderAdminPortal();
+        });
+
+
+        function autoFormatAllMathOnPage() {
+            const pc = document.getElementById("paper-content");
+            if (pc && pc.innerHTML.trim()) {
+                renderMathInElement(pc);
+            }
+        }
+        window.addEventListener("load", autoFormatAllMathOnPage);
+
+        // Init
+        populateSubjects();
+        renderBooks("all");
+        syncAuthUI();
+    </script>
+
+    <!-- Customer Support Floating Button -->
+    <button id="support-fab-btn" type="button" aria-label="Customer Support"
+        class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow-xl shadow-sky-200 transition-all no-print">
+        <i data-lucide="headset" class="w-4 h-4"></i>
+        <span>Support</span>
+    </button>
+
+    <!-- Customer Support Modal -->
+    <div id="support-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl border border-brand-100 shadow-2xl max-w-md w-full overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="headset" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="text-base font-bold leading-tight">Customer Support</h3>
+                        <p class="text-[11px] text-sky-100">MSA Platforms, Inc. • আমরা সাহায্য করতে প্রস্তুত</p>
+                    </div>
+                </div>
+                <button id="close-support-modal" type="button" aria-label="Close" class="p-1.5 rounded-lg hover:bg-white/15">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <form id="support-form" class="space-y-3">
+                    <div>
+                        <label for="support-name" class="block text-xs font-bold text-slate-700 mb-1">তোমার নাম (Name)</label>
+                        <input id="support-name" type="text" required placeholder="যেমন: রাফি আহমেদ"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="support-contact" class="block text-xs font-bold text-slate-700 mb-1">মোবাইল / ইমেইল (Contact)</label>
+                        <input id="support-contact" type="text" required placeholder="01XXXXXXXXX বা email"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="support-message" class="block text-xs font-bold text-slate-700 mb-1">তোমার সমস্যা বা প্রশ্ন (Message)</label>
+                        <textarea id="support-message" rows="3" required placeholder="বিস্তারিত লেখো..."
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-sky-200 transition-all">
+                        Send Message to Support
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-200 space-y-2">
+                    <div class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                        <span>তোমার মেসেজ ও Admin Reply</span>
+                    </div>
+                    <div id="user-support-history" class="space-y-2 max-h-44 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        (function() {
+            function initSupportFix() {
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                }
+            }
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initSupportFix);
+            } else {
+                initSupportFix();
+            }
+            window.addEventListener("storage", function(e) {
+                if (e.key === "edusmart_support_tickets") {
+                    if (typeof renderUserSupportHistory === "function") renderUserSupportHistory();
+                    if (typeof renderAdminPortal === "function") renderAdminPortal();
+                }
+            });
+            // Ensure auth & support inputs can always receive keyboard input and autofill/paste
+            ["signin-email", "signin-password", "signup-name", "signup-email", "signup-password", "support-name", "support-contact", "support-message"].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.disabled = false;
+                    el.readOnly = false;
+                    el.addEventListener("focus", function() {
+                        el.disabled = false;
+                        el.readOnly = false;
+                    });
+                }
+            });
+            // Event delegation fallback in case a direct listener missed
+            document.addEventListener("click", function(e) {
+                const fab = e.target.closest("#support-fab-btn, #footer-support-btn");
+                if (fab) {
+                    e.preventDefault();
+                    const modal = document.getElementById("support-modal");
+                    const nameEl = document.getElementById("support-name");
+                    const contactEl = document.getElementById("support-contact");
+                    if (typeof signedUpUser !== "undefined" && signedUpUser) {
+                        if (nameEl && !nameEl.value) nameEl.value = signedUpUser.name || "";
+                        if (contactEl && !contactEl.value) contactEl.value = signedUpUser.contact || "";
+                    }
+                    if (typeof renderUserSupportHistory === "function") {
+                        renderUserSupportHistory();
+                    }
+                    if (modal) modal.classList.remove("hidden");
+                }
+                const closeBtn = e.target.closest("#close-support-modal");
+                if (closeBtn) {
+                    const modal = document.getElementById("support-modal");
+                    if (modal) modal.classList.add("hidden");
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
