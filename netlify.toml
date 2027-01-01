@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/*"
+  to = "/edusmart_smart_nctb_study_pdf_generator-v12.html"
+  status = 200
+  force = false
